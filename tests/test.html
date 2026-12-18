@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moodly — Test Harness (tanpa framework)</title>
+
+  <!--
+    Snapshot LocalStorage SEBELUM modul mana pun termuat/dijalankan.
+    Task 8.1 menguji fungsi murni + upsert/getEntries yang menulis ke
+    kunci 'moodly.entries', dan bootstrap app.js (renderMotivation)
+    menulis ke 'moodly.quote'. Snapshot ini dipakai untuk memulihkan
+    data asli pengguna SETELAH seluruh pengujian selesai (lihat blok
+    restore di akhir <body>), sehingga harness tidak merusak data nyata.
+  -->
+  <script>
+    (function () {
+      window.__MOODLY_STORAGE_BACKUP__ = {
+        entries: {
+          existed: window.localStorage.getItem('moodly.entries') !== null,
+          value: window.localStorage.getItem('moodly.entries')
+        },
+        quote: {
+          existed: window.localStorage.getItem('moodly.quote') !== null,
+          value: window.localStorage.getItem('moodly.quote')
+        }
+      };
+    })();
+  </script>
+
+  <style>
+    :root { font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0 auto; max-width: 880px; padding: 24px 16px 64px; color: #4A3F52; background: #FFF9F5; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.05rem; margin-top: 28px; }
+    .harness-note { color: #6B5B73; font-size: 0.9rem; }
+    .summary { font-size: 1.1rem; font-weight: 600; margin: 12px 0; }
+    .summary.ok { color: #2E7D5B; }
+    .summary.bad { color: #C0392B; }
+    ul.results { list-style: none; padding: 0; }
+    ul.results li { padding: 8px 12px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(0,0,0,0.06); }
+    ul.results li.pass { background: #E8F6EE; color: #2E7D5B; }
+    ul.results li.fail { background: #FDEBE9; color: #C0392B; white-space: pre-wrap; }
+    .detail { display: block; font-size: 0.85rem; opacity: 0.85; }
+    /* Kerangka DOM tiruan untuk bootstrap aplikasi: disembunyikan penuh. */
+    .harness-skeleton { display: none; }
+  </style>
+</head>
+<body>
+
+  <h1>Moodly — Test Harness</h1>
+  <p class="harness-note">
+    Assertion contoh-per-contoh untuk fungsi murni Moodly. Halaman ini memuat
+    modul asli (mood.js, statistics.js, app.js) tanpa framework test dan tanpa
+    Chart.js. Data LocalStorage pengguna dipulihkan setelah pengujian selesai.
+  </p>
+
+  <h2>Hasil</h2>
+  <p class="summary" id="test-summary">Menjalankan pengujian…</p>
+  <ul class="results" id="test-results"></ul>
+
+  <!--
+    Kerangka DOM minimal (tersembunyi) yang memuat seluruh id yang
+    di-query oleh kode init mood.js / calendar.js / statistics.js /
+    app.js saat halaman harness dibuka, sehingga bootstrap aplikasi
+    berjalan tanpa error JavaScript.
+  -->
+  <div class="harness-skeleton" aria-hidden="true">
+
+    <p id="daily-quote-text"></p>
+
+    <nav id="tab-nav">
+      <button type="button" class="tab" data-view="dashboard">Dashboard</button>
+      <button type="button" class="tab" data-view="checkin">Check-in</button>
+      <button type="button" class="tab" data-view="journal">Journal</button>
+      <button type="button" class="tab" data-view="calendar">Calendar</button>
+      <button type="button" class="tab" data-view="statistics">Statistics</button>
+    </nav>
+
+    <main class="app-main">
+      <section id="view-dashboard" class="view view-active">
+        <p id="dashboard-greeting"></p>
+        <p id="dashboard-date"></p>
+        <div id="dashboard-today-mood"><p id="dashboard-today-mood-content"></p></div>
+        <span id="dashboard-total-entries"></span>
+        <span id="dashboard-top-mood"></span>
+        <div id="dashboard-week-chart-holder"><canvas id="dashboard-week-chart"></canvas></div>
+        <button type="button" id="dashboard-add-mood"></button>
+      </section>
+
+      <section id="view-checkin" class="view" hidden>
+        <p id="checkin-form-title"></p>
+        <form id="checkin-form">
+          <div id="mood-picker"></div>
+          <textarea id="checkin-note"></textarea>
+          <input type="text" id="checkin-activities">
+          <input type="date" id="checkin-date">
+          <p id="checkin-validation" hidden></p>
+          <button type="submit" id="checkin-save"></button>
+          <button type="button" id="checkin-cancel-edit" hidden></button>
+        </form>
+      </section>
+
+      <section id="view-journal" class="view" hidden>
+        <input type="search" id="journal-search">
+        <div id="journal-list"></div>
+        <p id="journal-empty" hidden></p>
+      </section>
+
+      <section id="view-calendar" class="view" hidden>
+        <button type="button" id="calendar-prev"></button>
+        <h3 id="calendar-title"></h3>
+        <button type="button" id="calendar-next"></button>
+        <div id="calendar-grid"></div>
+        <aside id="day-detail"><div id="day-detail-content"></div></aside>
+      </section>
+
+      <section id="view-statistics" class="view" hidden>
+        <p id="stats-empty" hidden></p>
+        <div id="stats-content">
+          <canvas id="stats-week-chart"></canvas>
+          <canvas id="stats-distribution-chart"></canvas>
+          <ul id="stats-totals"></ul>
+          <span id="polarity-positive"></span>
+          <span id="polarity-neutral"></span>
+          <span id="polarity-negative"></span>
+        </div>
+      </section>
+    </main>
+
+    <div id="modal-overlay" hidden>
+      <div id="delete-modal">
+        <p id="modal-text"></p>
+        <button type="button" id="modal-confirm"></button>
+        <button type="button" id="modal-cancel"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modul asli Moodly (tanpa Chart.js: grafik tidak dirender di harness). -->
+  <script src="../js/mood.js"></script>
+  <script src="../js/statistics.js"></script>
+  <script src="../js/app.js"></script>
+
+  <!-- Harness assertion + pengujian contoh per contoh. -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------- Harness mini ---------- */
+
+    var results = [];
+
+    function record(name, pass, detail) {
+      results.push({ name: name, pass: pass, detail: detail || '' });
+    }
+
+    function assertEqual(actual, expected, label) {
+      if (actual !== expected) {
+        throw new Error(label + ': expected ' + JSON.stringify(expected) +
+          ', got ' + JSON.stringify(actual));
+      }
+    }
+
+    function assertTrue(condition, label) {
+      if (!condition) {
+        throw new Error(label + ': expected truthy, got ' + JSON.stringify(condition));
+      }
+    }
+
+    function runTest(name, fn) {
+      try {
+        fn();
+        record(name, true, '');
+      } catch (err) {
+        record(name, false, (err && err.message) ? err.message : String(err));
+      }
+    }
+
+    /* ---------- Helper pengujian ---------- */
+
+    function seedEntries(raw) {
+      window.localStorage.setItem('moodly.entries', JSON.stringify(raw));
+    }
+
+    function readEntries() {
+      return window.getEntries();
+    }
+
+    /* ---------- Pengujian ---------- */
+
+    // 1. formatDate: format YYYY-MM-DD berbasis komponen lokal + padding nol.
+    runTest('formatDate menghasilkan YYYY-MM-DD dengan padding dua digit', function () {
+      assertTrue(typeof window.formatDate === 'function', 'window.formatDate tersedia');
+      assertEqual(window.formatDate(new Date(2026, 11, 5)), '2026-12-05', 'Desember tanpa padding alami');
+      assertEqual(window.formatDate(new Date(2026, 3, 9)), '2026-04-09', 'bulan/tanggal satu digit dipadding nol');
+      assertEqual(window.formatDate(new Date(2026, 0, 31)), '2026-01-31', 'Januari (index 0) benar');
+    });
+
+    // 2. upsertEntry: maksimal satu entry per tanggal (kasus tanggal duplikat).
+    runTest('upsertEntry menjaga satu entry per tanggal dan menimpa field lama', function () {
+      seedEntries([
+        { date: '2026-12-18', mood: 'sad', note: 'versi lama', activities: '' }
+      ]);
+
+      window.upsertEntry({
+        date: '2026-12-18',
+        mood: 'happy',
+        note: 'versi baru setelah presentasi',
+        activities: 'kuliah, ngopi'
+      });
+
+      var sameDate = readEntries().filter(function (e) { return e.date === '2026-12-18'; });
+      assertEqual(sameDate.length, 1, 'tanggal duplikat tetap satu entry');
+      assertEqual(sameDate[0].mood, 'happy', 'field mood baru menimpa lama');
+      assertEqual(sameDate[0].note, 'versi baru setelah presentasi', 'field note baru menimpa lama');
+      assertEqual(sameDate[0].activities, 'kuliah, ngopi', 'field activities ikut tersimpan');
+      assertTrue(typeof sameDate[0].updatedAt === 'string', 'updatedAt terisi');
+
+      window.upsertEntry({ date: '2026-12-20', mood: 'neutral', note: '', activities: '' });
+      assertEqual(readEntries().length, 2, 'tanggal berbeda menghasilkan dua entry');
+    });
+
+    // 3. upsertEntry menolak mood tidak dikenal tanpa menulis data.
+    runTest('upsertEntry menolak mood tidak dikenal tanpa menulis LocalStorage', function () {
+      var threw = false;
+      try {
+        window.upsertEntry({ date: '2026-12-19', mood: 'bogus', note: '', activities: '' });
+      } catch (err) {
+        threw = true;
+      }
+      assertTrue(threw, 'mood tidak dikenal melempar Error');
+
+      var hasBogusDate = readEntries().some(function (e) { return e.date === '2026-12-19'; });
+      assertTrue(!hasBogusDate, 'tidak ada entry 2026-12-19 yang tersimpan');
+
+      var threwEmpty = false;
+      try {
+        window.upsertEntry({ date: '2026-12-21' });
+      } catch (err) {
+        threwEmpty = true;
+      }
+      assertTrue(threwEmpty, 'mood kosong juga ditolak');
+    });
+
+    // 4. computeDistribution pada data contoh (mood tidak dikenal diabaikan).
+    // Catatan implementasi: entri tanpa field date string ikut dibuang oleh
+    // statistics.js (collectKnownEntries), maka contoh selalu menyertakan date.
+    runTest('computeDistribution menghitung total per kategori dan mengabaikan mood tak dikenal', function () {
+      assertTrue(typeof window.computeDistribution === 'function', 'fungsi tersedia');
+      var sample = [
+        { date: '2026-12-01', mood: 'happy' },
+        { date: '2026-12-02', mood: 'happy' },
+        { date: '2026-12-03', mood: 'sad' },
+        { date: '2026-12-04', mood: 'unknown' }
+      ];
+      var distribution = window.computeDistribution(sample);
+      assertEqual(distribution.happy, 2, 'happy');
+      assertEqual(distribution.sad, 1, 'sad');
+      assertEqual(distribution.good, 0, 'good default 0');
+      assertEqual(distribution.neutral, 0, 'neutral default 0');
+      assertEqual(distribution.angry, 0, 'angry default 0');
+      assertEqual(window.computeDistribution([]).happy, 0, 'input kosong → semua nol');
+    });
+
+    // 5. computePolarityPercentages pada data contoh + input kosong.
+    runTest('computePolarityPercentages menghitung persentase polaritas', function () {
+      assertTrue(typeof window.computePolarityPercentages === 'function', 'fungsi tersedia');
+      var sample = [
+        { date: '2026-12-01', mood: 'happy' },   // positif
+        { date: '2026-12-02', mood: 'neutral' }, // netral
+        { date: '2026-12-03', mood: 'sad' }      // negatif
+      ];
+      var percentages = window.computePolarityPercentages(sample);
+      function near(actual, expected) {
+        return Math.abs(actual - expected) <= 1; // toleransi pembulatan ±1
+      }
+      assertTrue(near(percentages.positive, 33), 'positif ≈ 33% (got ' + percentages.positive + ')');
+      assertTrue(near(percentages.neutral, 33), 'netral ≈ 33% (got ' + percentages.neutral + ')');
+      assertTrue(near(percentages.negative, 33), 'negatif ≈ 33% (got ' + percentages.negative + ')');
+
+      var empty = window.computePolarityPercentages([]);
+      assertEqual(empty.positive, 0, 'kosong → positif 0');
+      assertEqual(empty.neutral, 0, 'kosong → netral 0');
+      assertEqual(empty.negative, 0, 'kosong → negatif 0');
+    });
+
+    // 6. filterEntries: pencarian jurnal pada note, activities, dan label mood.
+    runTest('filterEntries mencocokkan note, aktivitas, dan label mood secara case-insensitive', function () {
+      assertTrue(typeof window.filterEntries === 'function', 'fungsi tersedia');
+      var entries = [
+        { date: '2026-12-18', mood: 'happy', note: 'Presentasi kelas', activities: 'Ngopi' },
+        { date: '2026-12-17', mood: 'sad', note: 'Hujan seharian', activities: 'Tidur' }
+      ];
+      assertEqual(window.filterEntries(entries, 'ngopi').length, 1, 'kata kunci pada activities (huruf kecil)');
+      assertEqual(window.filterEntries(entries, 'presentasi').length, 1, 'kata kunci pada note');
+      assertEqual(window.filterEntries(entries, 'happy').length, 1, 'kata kunci pada label mood');
+      assertEqual(window.filterEntries(entries, 'tidakada').length, 0, 'kata kunci tanpa kecocokan');
+      assertEqual(window.filterEntries(entries, '').length, 2, 'filter kosong mengembalikan semua');
+      assertEqual(window.filterEntries(entries, null).length, 2, 'filter null diperlakukan kosong');
+    });
+
+    // 7. getDailyQuote: stabil untuk tanggal sama, berganti untuk tanggal berbeda.
+    runTest('getDailyQuote stabil pada tanggal sama dan berubah pada tanggal berbeda', function () {
+      assertTrue(typeof window.getDailyQuote === 'function', 'fungsi tersedia');
+      var quotes = window.getDailyQuote('2026-12-18', ['Kutipan A', 'Kutipan B', 'Kutipan C'], null);
+      assertEqual(quotes.date, '2026-12-18', 'hasil membawa tanggal todayStr');
+      assertTrue(quotes.changed === true, 'tanpa stored quote → changed true');
+      assertTrue(quotes.text === 'Kutipan A' || quotes.text === 'Kutipan B' || quotes.text === 'Kutipan C',
+        'text berasal dari daftar quotes');
+
+      // Stabilitas: argumen identik menghasilkan text identik (hash tanggal deterministik).
+      var repeat = window.getDailyQuote('2026-12-18', ['Kutipan A', 'Kutipan B', 'Kutipan C'], null);
+      assertEqual(repeat.text, quotes.text, 'dua panggilan identik → text sama');
+
+      // Tanggal sama + stored quote valid → text sama persis, changed false.
+      var stored = { text: quotes.text, date: '2026-12-18' };
+      var sameDay = window.getDailyQuote('2026-12-18', ['Kutipan A', 'Kutipan B', 'Kutipan C'], stored);
+      assertEqual(sameDay.text, stored.text, 'stored quote dipertahankan pada tanggal sama');
+      assertEqual(sameDay.changed, false, 'changed false untuk tanggal sama');
+      assertEqual(sameDay.date, '2026-12-18', 'date mengikuti todayStr');
+
+      // Tanggal berbeda → changed true dan date mengikuti tanggal baru.
+      var nextDay = window.getDailyQuote('2026-12-19', ['Kutipan A', 'Kutipan B', 'Kutipan C'], stored);
+      assertEqual(nextDay.changed, true, 'tanggal berbeda → changed true');
+      assertEqual(nextDay.date, '2026-12-19', 'date mengikuti todayStr baru');
+      assertTrue(nextDay.text !== '', 'text hasil selalu terisi');
+      assertTrue(['Kutipan A', 'Kutipan B', 'Kutipan C'].indexOf(nextDay.text) >= 0,
+        'text tetap berasal dari daftar quotes');
+    });
+
+    /* ---------- Render hasil ---------- */
+
+    var summaryEl = document.getElementById('test-summary');
+    var listEl = document.getElementById('test-results');
+
+    var passedCount = results.filter(function (r) { return r.pass; }).length;
+    var failedCount = results.length - passedCount;
+
+    results.forEach(function (r) {
+      var li = document.createElement('li');
+      li.className = r.pass ? 'pass' : 'fail';
+      li.textContent = (r.pass ? '✔ ' : '✘ ') + r.name;
+      if (!r.pass && r.detail) {
+        var detail = document.createElement('span');
+        detail.className = 'detail';
+        detail.textContent = r.detail;
+        li.appendChild(detail);
+      }
+      listEl.appendChild(li);
+    });
+
+    summaryEl.textContent = passedCount + ' passed, ' + failedCount + ' failed';
+    summaryEl.classList.add(failedCount === 0 ? 'ok' : 'bad');
+
+    window.__MOODLY_TESTS__ = {
+      total: results.length,
+      passed: passedCount,
+      failed: failedCount,
+      results: results
+    };
+
+    /* ---------- Pulihkan LocalStorage pengguna ---------- */
+
+    // Listener ini terdaftar setelah listener DOMContentLoaded milik app.js
+    // (dipasang saat parsing script), sehingga restore berjalan SETELAH
+    // bootstrap aplikasi selesai — data asli kembali utuh.
+    document.addEventListener('DOMContentLoaded', function () {
+      var backup = window.__MOODLY_STORAGE_BACKUP__;
+      ['entries', 'quote'].forEach(function (kind) {
+        var key = kind === 'entries' ? 'moodly.entries' : 'moodly.quote';
+        if (backup[kind].existed) {
+          window.localStorage.setItem(key, backup[kind].value);
+        } else {
+          window.localStorage.removeItem(key);
+        }
+      });
+      // Render ulang tampilan dari data yang telah dipulihkan.
+      try {
+        if (typeof window.renderAllViews === 'function') {
+          window.renderAllViews();
+        }
+      } catch (err) {
+        /* render ulang bersifat best-effort */
+      }
+    });
+  })();
+  </script>
+
+</body>
+</html>

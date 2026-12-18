@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moodly – Mood Tracker</title>
+  <meta name="description" content="Moodly – aplikasi pencatat suasana hati harian yang aesthetic dan responsif.">
+
+  <!-- Google Fonts: Poppins & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+  <!-- Favicon / logo asset -->
+  <link rel="icon" type="image/svg+xml" href="assets/images/moodly-logo.svg">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Header & Tab Navigation ===== -->
+  <header class="app-header">
+    <div class="app-header-top">
+      <div class="app-brand">
+        <span class="app-logo" aria-hidden="true">🌸</span>
+        <h1 class="app-title">Moodly</h1>
+      </div>
+      <!-- Daily Motivation quote area (persistent) -->
+      <div class="daily-quote" id="daily-quote">
+        <p class="daily-quote-text" id="daily-quote-text">Kutipan motivasi hari ini akan tampil di sini.</p>
+      </div>
+    </div>
+
+    <nav class="tab-nav" id="tab-nav" aria-label="Navigasi tampilan Moodly">
+      <button type="button" class="tab tab-active" data-view="dashboard" id="tab-dashboard">Dashboard</button>
+      <button type="button" class="tab" data-view="checkin" id="tab-checkin">Check-in</button>
+      <button type="button" class="tab" data-view="journal" id="tab-journal">Journal</button>
+      <button type="button" class="tab" data-view="calendar" id="tab-calendar">Calendar</button>
+      <button type="button" class="tab" data-view="statistics" id="tab-statistics">Statistics</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ===== View: Dashboard ===== -->
+    <section id="view-dashboard" class="view view-active" aria-labelledby="dashboard-heading">
+      <h2 class="view-title" id="dashboard-heading">Dashboard</h2>
+
+      <div class="dashboard-summary">
+        <p class="dashboard-greeting" id="dashboard-greeting">Halo!</p>
+        <p class="dashboard-date" id="dashboard-date">Hari ini</p>
+      </div>
+
+      <div class="dashboard-cards">
+        <article class="card dashboard-today">
+          <h3>Mood Hari Ini</h3>
+          <div id="dashboard-today-mood">
+            <p id="dashboard-today-mood-content" class="empty-state">Belum ada catatan mood untuk hari ini.</p>
+          </div>
+        </article>
+        <article class="card dashboard-totals">
+          <h3>Ringkasan</h3>
+          <p>Total catatan: <span id="dashboard-total-entries">0</span></p>
+          <p>Mood tersering: <span id="dashboard-top-mood">–</span></p>
+        </article>
+        <article class="card dashboard-week">
+          <h3>Grafik Mingguan</h3>
+          <div class="chart-holder" id="dashboard-week-chart-holder">
+            <canvas id="dashboard-week-chart" aria-label="Grafik mood mingguan"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="dashboard-add-mood" data-view="checkin">
+        + Tambah Mood Hari Ini
+      </button>
+    </section>
+
+    <!-- ===== View: Mood Check-in ===== -->
+    <section id="view-checkin" class="view" aria-labelledby="checkin-heading" hidden>
+      <h2 class="view-title" id="checkin-heading">Mood Check-in</h2>
+      <p id="checkin-form-title" class="checkin-form-title">Catat suasana hati kamu hari ini.</p>
+
+      <form id="checkin-form" class="checkin-form" novalidate>
+        <fieldset>
+          <legend>Pilih mood kamu</legend>
+          <!-- Emoji picker buttons rendered by js/mood.js -->
+          <div class="mood-picker" id="mood-picker" role="radiogroup" aria-label="Pilihan mood"></div>
+        </fieldset>
+
+        <label for="checkin-note">Alasan / cerita hari ini</label>
+        <textarea id="checkin-note" name="note" rows="4" placeholder="Ceritakan sedikit tentang harimu..."></textarea>
+
+        <label for="checkin-activities">Aktivitas</label>
+        <input type="text" id="checkin-activities" name="activities" placeholder="Contoh: kuliah, ngopi, olahraga">
+
+        <label for="checkin-date">Tanggal pencatatan</label>
+        <input type="date" id="checkin-date" name="date">
+
+        <p class="validation-message" id="checkin-validation" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="checkin-save">Simpan Catatan</button>
+          <button type="button" class="btn btn-ghost" id="checkin-cancel-edit" hidden>Batal Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== View: Mood Journal ===== -->
+    <section id="view-journal" class="view" aria-labelledby="journal-heading" hidden>
+      <h2 class="view-title" id="journal-heading">Mood Journal</h2>
+
+      <div class="journal-toolbar">
+        <label class="visually-hidden" for="journal-search">Cari jurnal</label>
+        <input type="search" id="journal-search" class="journal-search" placeholder="Cari jurnal (kata kunci, aktivitas, atau mood)...">
+      </div>
+
+      <div id="journal-list" class="journal-list" aria-live="polite"></div>
+
+      <p id="journal-empty" class="empty-state" hidden>
+        Belum ada catatan mood. Mulai check-in pertamamu! ✨
+      </p>
+    </section>
+
+    <!-- ===== View: Mood Calendar ===== -->
+    <section id="view-calendar" class="view" aria-labelledby="calendar-heading" hidden>
+      <h2 class="view-title" id="calendar-heading">Mood Calendar</h2>
+
+      <div class="calendar-toolbar">
+        <button type="button" class="btn btn-icon" id="calendar-prev" aria-label="Bulan sebelumnya">‹</button>
+        <h3 class="calendar-title" id="calendar-title">Bulan Ini</h3>
+        <button type="button" class="btn btn-icon" id="calendar-next" aria-label="Bulan berikutnya">›</button>
+      </div>
+
+      <div class="calendar-grid-wrap">
+        <div class="calendar-weekdays" id="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+
+      <aside class="day-detail card" id="day-detail">
+        <h3>Detail Tanggal</h3>
+        <div id="day-detail-content">
+          <p class="empty-state">Klik salah satu tanggal untuk melihat detail mood.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===== View: Mood Statistics ===== -->
+    <section id="view-statistics" class="view" aria-labelledby="statistics-heading" hidden>
+      <h2 class="view-title" id="statistics-heading">Mood Statistics</h2>
+
+      <p id="stats-empty" class="empty-state" hidden>
+        Belum ada data statistik. Catat mood dulu, ya! 🌷
+      </p>
+
+      <div id="stats-content" class="stats-content">
+        <article class="card stats-chart-card">
+          <h3>Mood 7 Hari Terakhir</h3>
+          <div class="chart-holder">
+            <canvas id="stats-week-chart" aria-label="Grafik mood tujuh hari terakhir"></canvas>
+          </div>
+        </article>
+
+        <article class="card stats-chart-card">
+          <h3>Distribusi Mood</h3>
+          <div class="chart-holder">
+            <canvas id="stats-distribution-chart" aria-label="Diagram distribusi kategori mood"></canvas>
+          </div>
+        </article>
+
+        <article class="card stats-summary">
+          <h3>Total per Kategori</h3>
+          <ul class="stats-totals" id="stats-totals"></ul>
+        </article>
+
+        <article class="card stats-summary">
+          <h3>Polaritas Mood</h3>
+          <ul class="stats-polarity" id="stats-polarity">
+            <li>Positif: <span id="polarity-positive">0%</span></li>
+            <li>Netral: <span id="polarity-neutral">0%</span></li>
+            <li>Negatif: <span id="polarity-negative">0%</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Moodly · dibuat dengan HTML, CSS, dan JavaScript Vanilla</p>
+  </footer>
+
+  <!-- ===== Modal konfirmasi hapus (kustom, bukan confirm() browser) ===== -->
+  <div class="modal-overlay" id="modal-overlay" hidden>
+    <div class="modal" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+      <p id="modal-text">Hapus catatan mood ini?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modal-confirm">Ya, Hapus</button>
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modul JavaScript (urutan penting: data → view → app) -->
+  <script src="js/mood.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

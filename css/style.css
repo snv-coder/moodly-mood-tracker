@@ -1,0 +1,1395 @@
+/* ============================================================
+   Moodly – Mood Tracker
+   css/style.css — Pastel design system (base/desktop styles)
+   Task 7.1: tokens, app shell, tabs, views, cards, buttons,
+   forms, mood picker, journal, calendar, statistics, modal.
+   Responsive breakpoints (768px / 480px) live in task 7.2.
+   ============================================================ */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Core pastel palette */
+  --pink: #FFD1DC;
+  --pink-strong: #FFB5D8;
+  --lavender: #D9CDF5;
+  --lavender-strong: #C9B6F3;
+  --cream: #FFF6E9;
+  --white: #FFFFFF;
+
+  /* Derived soft accents */
+  --pink-soft: #FFF0F5;
+  --lavender-soft: #F3EFFB;
+  --sky-soft: #E4F4FB;
+  --mint-soft: #E8F8EE;
+  --peach-soft: #FFEDE5;
+
+  /* Ink / text */
+  --ink: #5A4B6A;          /* soft plum for headings */
+  --ink-body: #6E6480;     /* body text */
+  --ink-soft: #9A8FAD;     /* muted text / captions */
+
+  /* Lines & surfaces */
+  --surface: var(--white);
+  --surface-alt: var(--cream);
+  --border: #F0E6F6;
+  --border-strong: #E3D6EF;
+
+  /* Feedback */
+  --error: #E86A6A;
+  --error-soft: #FDECEC;
+  --success: #6FBF9B;
+
+  /* Geometry & effects */
+  --radius-lg: 24px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 6px 18px rgba(154, 143, 173, 0.14);
+  --shadow-hover: 0 10px 26px rgba(154, 143, 173, 0.22);
+  --shadow-inset: inset 0 2px 6px rgba(154, 143, 173, 0.08);
+
+  /* Motion */
+  --transition-fast: 140ms ease;
+  --transition: 220ms ease;
+  --transition-slow: 320ms ease;
+
+  /* Typography */
+  --font-body: 'Nunito', 'Poppins', system-ui, sans-serif;
+  --font-heading: 'Poppins', 'Nunito', system-ui, sans-serif;
+
+  /* Layout */
+  --content-width: 1080px;
+  --gap: 20px;
+}
+
+/* ---------- Reset & base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-body);
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(circle at 12% 8%, var(--pink-soft) 0%, transparent 42%),
+    radial-gradient(circle at 88% 4%, var(--lavender-soft) 0%, transparent 40%),
+    radial-gradient(circle at 50% 100%, var(--sky-soft) 0%, transparent 45%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: var(--ink);
+  line-height: 1.3;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* The hidden attribute always wins over display rules */
+[hidden] {
+  display: none !important;
+}
+
+/* Accessibility helpers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lavender-strong);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Empty states ---------- */
+.empty-state {
+  color: var(--ink-soft);
+  font-style: italic;
+  padding: 18px 6px;
+  text-align: center;
+}
+
+/* ============================================================
+   App shell
+   ============================================================ */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+.app-header-top {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 18px var(--gap) 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  flex-wrap: wrap;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+}
+
+.app-title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Daily motivation quote */
+.daily-quote {
+  flex: 1 1 260px;
+  max-width: 520px;
+  padding: 10px 18px;
+  background: var(--pink-soft);
+  border: 1px dashed var(--pink-strong);
+  border-radius: var(--radius-pill);
+}
+
+.daily-quote-text {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--ink);
+  text-align: center;
+}
+
+/* ---------- Tab navigation ---------- */
+.tab-nav {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--gap) 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--white);
+  color: var(--ink-body);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 9px 22px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: background-color var(--transition),
+              color var(--transition),
+              transform var(--transition-fast),
+              box-shadow var(--transition);
+}
+
+.tab:hover {
+  background: var(--lavender-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.tab:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.tab-active,
+.tab[aria-current="true"] {
+  background: linear-gradient(135deg, var(--pink-strong), var(--lavender-strong));
+  color: var(--white);
+  box-shadow: var(--shadow-hover);
+}
+
+/* ---------- Main / views ---------- */
+.app-main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: calc(var(--gap) * 1.5) var(--gap) calc(var(--gap) * 2);
+}
+
+.view {
+  display: none;
+}
+
+.view-active {
+  display: block;
+  animation: view-in var(--transition-slow) both;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-title {
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-bottom: var(--gap);
+  position: relative;
+  padding-bottom: 8px;
+}
+
+.view-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 56px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--pink-strong), var(--lavender-strong));
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+  transition: transform var(--transition),
+              box-shadow var(--transition),
+              border-color var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-strong);
+}
+
+.card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* ============================================================
+   Dashboard
+   ============================================================ */
+.dashboard-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: var(--gap);
+}
+
+.dashboard-greeting {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dashboard-date {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+#dashboard-today-mood-content,
+#dashboard-today-mood {
+  font-size: 1rem;
+}
+
+#dashboard-today-mood .mood-emoji {
+  font-size: 2.4rem;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+/* Dashboard weekly chart holder needs an explicit height on desktop too
+   (Chart.js maintainAspectRatio:false relies on a sized parent container). */
+.dashboard-week .chart-holder {
+  position: relative;
+  height: 280px;
+}
+
+.dashboard-totals p {
+  margin: 6px 0;
+  color: var(--ink-body);
+}
+
+.dashboard-totals span {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 11px 26px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--transition),
+              color var(--transition),
+              border-color var(--transition),
+              transform var(--transition-fast),
+              box-shadow var(--transition);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink-strong), var(--lavender-strong));
+  color: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--pink-strong), var(--lavender-strong));
+  filter: brightness(1.04);
+}
+
+.btn-ghost {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost:hover {
+  background: var(--lavender-soft);
+}
+
+/* Soft/danger secondary used for journal delete buttons */
+.btn-delete {
+  background: var(--error-soft);
+  color: var(--error);
+  border-color: #F6CFD3;
+}
+
+.btn-delete:hover {
+  background: var(--error);
+  color: var(--white);
+  border-color: var(--error);
+}
+
+/* Small icon buttons (calendar prev/next, journal actions) */
+.btn-icon,
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.btn-icon {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  border-radius: var(--radius-pill);
+}
+
+#dashboard-add-mood {
+  display: inline-flex;
+  margin-top: 6px;
+}
+
+/* ============================================================
+   Check-in form
+   ============================================================ */
+.checkin-form-title {
+  color: var(--ink-soft);
+  margin-bottom: var(--gap);
+}
+
+.checkin-form {
+  max-width: 640px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.checkin-form fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.checkin-form legend {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.checkin-form label {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Mood emoji picker (buttons rendered by js/mood.js) */
+.mood-picker {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mood-option {
+  appearance: none;
+  border: 2px solid var(--border-strong);
+  background: var(--white);
+  border-radius: var(--radius);
+  width: 84px;
+  height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition-fast),
+              border-color var(--transition),
+              box-shadow var(--transition),
+              background-color var(--transition);
+}
+
+.mood-option .mood-option-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.mood-option .mood-option-label {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-body);
+}
+
+.mood-option:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: var(--shadow-hover);
+}
+
+.mood-option-selected,
+.mood-option[aria-pressed="true"],
+.mood-option[aria-checked="true"] {
+  border-color: var(--lavender-strong);
+  background: var(--lavender-soft);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4px rgba(201, 182, 243, 0.35), var(--shadow-hover);
+}
+
+/* Inputs */
+.checkin-form textarea,
+.checkin-form input[type="text"],
+.checkin-form input[type="date"],
+.journal-search {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  color: var(--ink);
+  background: var(--pink-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  transition: border-color var(--transition),
+              box-shadow var(--transition),
+              background-color var(--transition);
+}
+
+.checkin-form textarea,
+.checkin-form input {
+  resize: vertical;
+}
+
+.checkin-form textarea:focus,
+.checkin-form input:focus,
+.journal-search:focus {
+  outline: none;
+  background: var(--white);
+  border-color: var(--lavender-strong);
+  box-shadow: 0 0 0 4px rgba(201, 182, 243, 0.28);
+}
+
+/* Inline validation message */
+.validation-message {
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #F6CFD3;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ============================================================
+   Journal
+   ============================================================ */
+.journal-toolbar {
+  margin-bottom: var(--gap);
+}
+
+.journal-search {
+  max-width: 460px;
+}
+
+.journal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--gap);
+}
+
+.journal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform var(--transition),
+              box-shadow var(--transition),
+              border-color var(--transition);
+}
+
+.journal-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+.journal-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.journal-card-emoji {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.journal-card-date {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.journal-card-mood {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--lavender-soft);
+  border-radius: var(--radius-pill);
+  padding: 2px 12px;
+}
+
+.journal-note,
+.journal-activities {
+  font-size: 0.93rem;
+  color: var(--ink-body);
+  white-space: pre-wrap;
+}
+
+.journal-activities {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.journal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* ============================================================
+   Calendar
+   ============================================================ */
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: var(--gap);
+}
+
+.calendar-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  min-width: 180px;
+  text-align: center;
+}
+
+.calendar-grid-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 18px;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.calendar-weekdays span {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+/* Day cells rendered by js/calendar.js as buttons */
+.calendar-day {
+  appearance: none;
+  position: relative;
+  min-height: 58px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  transition: background-color var(--transition-fast),
+              border-color var(--transition),
+              transform var(--transition-fast),
+              box-shadow var(--transition);
+}
+
+.calendar-day:hover {
+  background: var(--lavender-soft);
+  border-color: var(--lavender-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Empty filler cells for days outside current month */
+.calendar-day-empty,
+.day-empty {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--border);
+  cursor: default;
+  box-shadow: none;
+}
+
+.calendar-day-empty:hover,
+.day-empty:hover {
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Today marker */
+.day-today {
+  border-color: var(--pink-strong);
+  background: var(--pink-soft);
+  box-shadow: 0 0 0 3px rgba(255, 181, 216, 0.4);
+}
+
+.day-today .calendar-day-number {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Selected day (openDayDetail) */
+.calendar-day-selected,
+.day-selected {
+  border-color: var(--lavender-strong);
+  box-shadow: 0 0 0 3px rgba(201, 182, 243, 0.45);
+}
+
+.calendar-day-number {
+  font-size: 0.82rem;
+}
+
+/* Mood emoji inside a day cell */
+.day-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+/* Day detail panel */
+.day-detail {
+  margin-top: var(--gap);
+}
+
+.day-detail-content {
+  font-size: 0.95rem;
+}
+
+.day-detail-emoji {
+  font-size: 2rem;
+  margin-right: 8px;
+}
+
+.day-detail-row {
+  margin: 6px 0;
+}
+
+.day-detail-label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 6px;
+}
+
+/* ============================================================
+   Statistics
+   ============================================================ */
+.stats-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--gap);
+}
+
+.stats-chart-card .chart-holder {
+  position: relative;
+  height: 280px;
+}
+
+.chart-holder canvas {
+  max-width: 100%;
+}
+
+.stats-totals,
+.stats-polarity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-totals li,
+.stats-polarity li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--lavender-soft);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 0.93rem;
+  color: var(--ink-body);
+  transition: background-color var(--transition),
+              transform var(--transition-fast);
+}
+
+.stats-totals li:hover,
+.stats-polarity li:hover {
+  background: var(--white);
+  transform: translateX(3px);
+}
+
+.stats-totals .mood-emoji,
+.stats-polarity .mood-emoji {
+  font-size: 1.15rem;
+  margin-right: 8px;
+}
+
+.stats-totals .stat-value,
+.stats-polarity .stat-value {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============================================================
+   Modal (custom delete confirmation)
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--gap);
+  background: rgba(90, 75, 106, 0.35);
+  backdrop-filter: blur(4px);
+  animation: modal-fade-in var(--transition) both;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hover);
+  padding: 28px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  animation: modal-pop-in var(--transition-slow) both;
+}
+
+.modal p {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.app-footer {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--gap);
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Responsive breakpoints — Task 7.2 (Requirements 8.3)
+   Tablet: max-width 768px · Smartphone: max-width 480px.
+   Appended below the base styles; selectors intentionally
+   reuse the tokens above so the pastel system stays intact.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Tablet (≤ 768px)
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+  /* Slightly tighter rhythm */
+  :root {
+    --gap: 16px;
+    --shadow-soft: 0 4px 14px rgba(154, 143, 173, 0.12);
+    --shadow-hover: 0 8px 20px rgba(154, 143, 173, 0.18);
+  }
+
+  body {
+    font-size: 15.5px;
+  }
+
+  /* Header: brand + quote wrap onto separate lines */
+  .app-header-top {
+    padding: 14px var(--gap) 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .app-brand {
+    justify-content: center;
+  }
+
+  .app-title {
+    font-size: 1.4rem;
+  }
+
+  .daily-quote {
+    max-width: 100%;
+    padding: 8px 14px;
+  }
+
+  .daily-quote-text {
+    font-size: 0.85rem;
+  }
+
+  /* Tabs: single scrollable pill row with comfortable touch targets */
+  .tab-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 var(--gap) 12px;
+    gap: 6px;
+  }
+
+  .tab-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+  }
+
+  /* Main content breathing room */
+  .app-main {
+    padding: var(--gap) var(--gap) calc(var(--gap) * 1.5);
+  }
+
+  .view-title {
+    font-size: 1.3rem;
+    margin-bottom: var(--gap);
+  }
+
+  /* Dashboard: two columns where possible, charts full width */
+  .dashboard-cards {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .dashboard-week .chart-holder {
+    height: 240px;
+  }
+
+  /* Check-in: form fills the width, picker wraps */
+  .checkin-form {
+    max-width: 100%;
+    padding: 22px;
+    gap: 12px;
+  }
+
+  .mood-picker {
+    gap: 10px;
+  }
+
+  .mood-option {
+    width: clamp(64px, 18vw, 84px);
+    height: clamp(80px, 22vw, 96px);
+  }
+
+  /* Journal: denser card grid */
+  .journal-list {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  /* Calendar: keep 7 columns, shrink cells fluidly (no h-scroll) */
+  .calendar-grid-wrap {
+    padding: 14px;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    gap: clamp(3px, 1vw, 8px);
+  }
+
+  .calendar-weekdays span {
+    font-size: clamp(0.62rem, 1.6vw, 0.8rem);
+  }
+
+  .calendar-day {
+    min-height: clamp(44px, 11vw, 58px);
+    padding: 4px;
+    font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+  }
+
+  .calendar-day-number {
+    font-size: clamp(0.68rem, 1.8vw, 0.82rem);
+  }
+
+  .day-emoji {
+    font-size: clamp(1rem, 3vw, 1.35rem);
+  }
+
+  /* Statistics: charts stack, slightly shorter holders */
+  .stats-content {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .stats-chart-card .chart-holder {
+    height: 240px;
+  }
+
+  /* Modal: roomier relative to viewport */
+  .modal {
+    padding: 22px;
+  }
+
+  .modal-actions .btn {
+    min-height: 44px;
+  }
+}
+
+/* ------------------------------------------------------------
+   Smartphone (≤ 480px)
+   ------------------------------------------------------------ */
+@media (max-width: 480px) {
+  :root {
+    --gap: 12px;
+    --radius-lg: 20px;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  /* Header stacks; quote becomes a compact centered pill */
+  .app-header-top {
+    padding: 12px var(--gap) 6px;
+    gap: 8px;
+  }
+
+  .app-logo {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+  }
+
+  .app-title {
+    font-size: 1.25rem;
+  }
+
+  .daily-quote {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+  }
+
+  .daily-quote-text {
+    font-size: 0.8rem;
+  }
+
+  /* Tabs: compact scrollable pills */
+  .tab-nav {
+    padding: 0 var(--gap) 10px;
+  }
+
+  .tab {
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+  }
+
+  .app-main {
+    padding: var(--gap) var(--gap) calc(var(--gap) * 1.5);
+  }
+
+  .view-title {
+    font-size: 1.15rem;
+  }
+
+  .view-title::after {
+    width: 42px;
+    height: 4px;
+  }
+
+  /* Dashboard: single column */
+  .dashboard-summary {
+    gap: 10px;
+  }
+
+  .dashboard-greeting {
+    font-size: 1.1rem;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-week .chart-holder {
+    height: 200px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  #dashboard-add-mood {
+    width: 100%;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+  }
+
+  /* Check-in: full-width stacked rows */
+  .checkin-form {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .mood-picker {
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .mood-option {
+    width: clamp(56px, 17vw, 68px);
+    height: clamp(72px, 22vw, 86px);
+    border-width: 1.5px;
+  }
+
+  .mood-option .mood-option-emoji {
+    font-size: 1.6rem;
+  }
+
+  .mood-option .mood-option-label {
+    font-size: 0.68rem;
+  }
+
+  .checkin-form textarea,
+  .checkin-form input[type="text"],
+  .checkin-form input[type="date"],
+  .journal-search {
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  .form-actions {
+    gap: 8px;
+  }
+
+  .form-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  /* Journal: single column, actions wrap */
+  .journal-list {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-card {
+    padding: 14px;
+  }
+
+  .journal-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .journal-actions .btn {
+    flex: 1 1 calc(50% - 8px);
+    min-height: 42px;
+  }
+
+  .journal-search {
+    max-width: 100%;
+  }
+
+  /* Calendar: smallest usable cells, still 7 columns */
+  .calendar-toolbar {
+    gap: 10px;
+    margin-bottom: var(--gap);
+  }
+
+  .calendar-title {
+    font-size: 1rem;
+    min-width: 120px;
+  }
+
+  .btn-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+
+  .calendar-grid-wrap {
+    padding: 10px;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .calendar-weekdays span {
+    font-size: 0.58rem;
+  }
+
+  .calendar-day {
+    min-height: clamp(38px, 12vw, 48px);
+    padding: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  .calendar-day-number {
+    font-size: 0.66rem;
+  }
+
+  .day-emoji {
+    font-size: clamp(0.85rem, 3.4vw, 1.05rem);
+  }
+
+  .day-detail {
+    margin-top: var(--gap);
+  }
+
+  /* Statistics: vertical stack, shorter charts */
+  .stats-content {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-chart-card .chart-holder {
+    height: 210px;
+  }
+
+  .stats-totals li,
+  .stats-polarity li {
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+
+  /* Modal: fits narrow screens, full-width action buttons */
+  .modal-overlay {
+    padding: var(--gap);
+  }
+
+  .modal {
+    padding: 18px 14px;
+    max-width: 100%;
+  }
+
+  .modal p {
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+  }
+
+  .modal-actions {
+    gap: 8px;
+  }
+
+  .modal-actions .btn {
+    flex: 1 1 0;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+
+  .app-footer {
+    padding: var(--gap);
+    font-size: 0.78rem;
+  }
+}
